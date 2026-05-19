@@ -1,83 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Jijii News｜ニュースを“開けない”学生のための、最初の一歩をつくるアプリ
+https://ai-hackathon-lemon.vercel.app/
 
-## Push Notification Setup
+> ハッカソンで開発しました。  
+> 「ニュースを見なきゃと思っているのに、結局見ない」——そんな学生が**最初の行動**を起こせる体験を目指しています。
 
-This app supports Web Push on a phone that opens the deployed Vercel URL.
+---
 
-### Required env vars for Vercel
+## アプリ概要（What）
+ニュースを読む習慣がない学生でも、**通知 → 1タップ → ざっくり理解**までを短い導線でつなぐWebアプリです。  
+“読む”の前に“開く”を促すため、通知文面をあえて**おじさん構文**に変換し、気になって触りたくなるきっかけを作ります。
 
-Set these on the `frontend` project:
+---
 
-```bash
-NEXT_PUBLIC_VAPID_PUBLIC_KEY=...
-VAPID_PRIVATE_KEY=...
-VAPID_SUBJECT=mailto:you@example.com
-PUSH_ADMIN_SECRET=...
-KV_REST_API_URL=...
-KV_REST_API_TOKEN=...
-```
+## なぜ作ったのか（Why）
+私はハッカソンで、“ニュースを見なきゃと思っているのに行動できていない学生”を対象にしたアプリを開発しました。  
+課題は、そもそもニュースを見る習慣がないユーザーに**“最初の行動”**を起こしてもらうことでした。
 
-`KV_REST_API_URL` and `KV_REST_API_TOKEN` are for Vercel KV. Without them, subscriptions fall back to in-memory storage and will not persist across serverless restarts.
+機能を増やすより前に、**行動が変わる導線（体験設計）**を作る必要があると考えました。
 
-### Generate VAPID keys
+---
 
-From `frontend/`:
+## 工夫したポイント（UX / 体験設計）
+継続してもらうために、特に以下の4点を意識しました。
 
-```bash
-npx web-push generate-vapid-keys
-```
+1. **アカウント登録不要**  
+   使い始めるハードルを下げ、「とりあえず触ってみる」を可能にしました。
 
-### Phone-side flow
+2. **通知文面を“おじさん構文”に変換**  
+   ニュース自体ではなく、まずは“開いてみたくなる”フックを設計しました。
 
-1. Open the deployed URL on the phone.
-2. Go to the settings tab.
-3. Tap `このスマホで通知を受け取る`.
-4. Tap `テスト通知` to verify delivery.
+3. **「何があった / なぜ起きた / 私たちへの影響」の3カードUI**  
+   1本の記事を読み切らなくても、短時間で全体像をつかめる構造にしています。
 
-On iPhone, Web Push requires Safari and adding the site to the Home Screen before enabling notifications.
+4. **わからないことをすぐ聞けるAIチャット機能**  
+   わからない単語,もっと深掘りしたいことがあればすぐにチャットでおじさんAIに質問することができます。
 
-### Send a real notification
+> この経験から、ユーザーの行動を変えるには、機能だけでなく体験設計が重要だと実感しました。
 
-The payload is title-only.
+---
 
-```bash
-curl -X POST https://YOUR_DOMAIN/api/push/send \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_PUSH_ADMIN_SECRET" \
-  -d '{"title":"ニュースタイトル本文だけをここに入れる","url":"/"}'
-```
+## 使用技術（Tech Stack）
+- **Next.js (App Router)**  
+- **Web Push Notifications**（VAPID）
+- **Vercel**（デプロイ）
+- **TypeScript**
 
-## Getting Started
+---
 
-First, run the development server:
+## Push通知（動作確認の流れ）
+このアプリは **デプロイしたVercel URLをスマホで開いたとき**に Web Push を利用できます。
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. スマホでデプロイURLを開く  
+2. Settingsタブへ  
+3. `このスマホで通知を受け取る` をタップ  
+4. `テスト通知` で配信確認  
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+> iPhoneは Safari で開いた上で、**ホーム画面に追加**してから通知許可が必要です。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 今後改善したい点（Roadmap）
+- ニュース理解の補助：**画像などを取り入れることで文字情報を減らす**
+- 記者や記事を公開している企業と契約してアプリ内では記事の外部誘導し、著作権問題を解決させる。
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
