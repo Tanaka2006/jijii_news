@@ -1,192 +1,146 @@
 "use client";
 
-import { useState } from "react";
-import { Fragment } from "react";
-import { newsCategoryTheme } from "@/entities/news/model/category-theme";
-import type { GlossaryTermEntity } from "@/entities/glossary-term/model/types";
-import type { StoryCardsSectionProps } from "@/page-components/news-detail/model/types";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Hand } from "lucide-react";
 
+import type { GlossaryTermEntity } from "@/entities/glossary-term/model/types";
+import { newsCategoryTheme } from "@/entities/news/model/category-theme";
+import { formatNewsDate } from "@/entities/news/lib/format";
+import { getInteractiveSegments } from "@/entities/news/lib/glossary";
+import type { NewsEntity } from "@/entities/news/model/types";
 import { Badge } from "@/shared/ui/shadcn/ui/badge";
-import { Button } from "@/shared/ui/shadcn/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/shared/ui/shadcn/ui/card";
 import { cn } from "@/shared/ui/shadcn/lib/utils";
 
-function getInteractiveSegments(
-  text: string,
-  terms: GlossaryTermEntity[] | undefined
-): Array<string | GlossaryTermEntity> {
-  if (!terms?.length) {
-    return [text];
-  }
+const SWIPE_THRESHOLD = 80;
+const FLY_OUT_MS = 180;
 
-  const sortedTerms = [...terms].sort((a, b) => b.term.length - a.term.length);
-  const segments: Array<string | GlossaryTermEntity> = [];
-  let currentIndex = 0;
-
-  while (currentIndex < text.length) {
-    const matchedTerm = sortedTerms.find((term) =>
-      text.startsWith(term.term, currentIndex)
-    );
-
-    if (!matchedTerm) {
-      let nextIndex = currentIndex + 1;
-      while (
-        nextIndex < text.length &&
-        !sortedTerms.some((term) => text.startsWith(term.term, nextIndex))
-      ) {
-        nextIndex += 1;
-      }
-      segments.push(text.slice(currentIndex, nextIndex));
-      currentIndex = nextIndex;
-      continue;
-    }
-
-    segments.push(matchedTerm);
-    currentIndex += matchedTerm.term.length;
-  }
-
-  return segments;
+interface StoryCardsSectionProps {
+  article: NewsEntity;
+  onSelectTerm: (term: GlossaryTermEntity) => void;
+  onComplete: () => void;
 }
 
 export function StoryCardsSection({
   article,
   onSelectTerm,
-  onCompletionChange,
+  onComplete,
 }: StoryCardsSectionProps) {
-  const [currentCardIndex, setCurrentCardIndex] = useState(0);
+  const [index, setIndex] = useState(0);
   const [dragX, setDragX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
-  const [startX, setStartX] = useState<number | null>(null);
+  const startXRef = useRef<number | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
-  const isFirstCard = currentCardIndex === 0;
-  const isLastCard = currentCardIndex === article.cards.length - 1;
-  const visibleCards = article.cards.slice(currentCardIndex, currentCardIndex + 3);
+  const total = article.cards.length;
+  const isFirst = index === 0;
+  const isLast = index === total - 1;
   const theme = newsCategoryTheme[article.category];
+  const visibleCards = article.cards.slice(index, index + 3);
 
-  const resetDrag = () => {
-    setStartX(null);
-    setDragX(0);
+  const flyOut = (direction: "left" | "right", then: () => void) => {
     setIsDragging(false);
-  };
-
-  const completeStory = (direction: "left" | "right") => {
-    setIsDragging(false);
-    setDragX(direction === "right" ? 420 : -420);
-
+    setDragX(direction === "left" ? -420 : 420);
     window.setTimeout(() => {
-      onCompletionChange(true);
-      resetDrag();
-    }, 180);
-  };
-
-  const goPrev = () => {
-    setCurrentCardIndex((current) => Math.max(current - 1, 0));
-    onCompletionChange(false);
-    resetDrag();
+      then();
+      setDragX(0);
+    }, FLY_OUT_MS);
   };
 
   const goNext = () => {
-    if (isLastCard) {
-      completeStory("left");
-      return;
-    }
-
-    setCurrentCardIndex((current) =>
-      Math.min(current + 1, article.cards.length - 1)
-    );
-    onCompletionChange(false);
-    resetDrag();
-  };
-
-  const finishSwipe = (direction: "left" | "right") => {
-    if (isLastCard) {
-      completeStory(direction);
-      return;
-    }
-
-    setIsDragging(false);
-    setDragX(direction === "right" ? 420 : -420);
-
-    window.setTimeout(() => {
-      setCurrentCardIndex((current) =>
-        Math.min(current + 1, article.cards.length - 1)
+    if (isLast) {
+      flyOut("left", onComplete);
+    } else {
+      flyOut("left", () =>
+        setIndex((current) => Math.min(current + 1, total - 1)),
       );
-      onCompletionChange(false);
-      resetDrag();
-    }, 180);
+    }
   };
 
-  const handleDragStart = (clientX: number) => {
-    setStartX(clientX);
+  const goPrev = () => {
+    if (isFirst) {
+      setDragX(0);
+      return;
+    }
+    setDragX(0);
+    setIndex((current) => Math.max(current - 1, 0));
+  };
+
+  // キーボードの ← → でもめくれるようにする
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, [role='dialog']")) return;
+      if (event.key === "ArrowRight") goNext();
+      if (event.key === "ArrowLeft") goPrev();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest("[data-term-trigger='true']"))
+      return;
+    startXRef.current = event.clientX;
     setIsDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
   };
 
-  const handleDragMove = (clientX: number) => {
-    if (startX === null) {
-      return;
-    }
-
-    setDragX(clientX - startX);
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (startXRef.current === null) return;
+    const delta = event.clientX - startXRef.current;
+    // 1枚目で右へ引っ張ったときは少しだけ動かす（戻れないことを伝える）
+    setDragX(isFirst && delta > 0 ? delta / 4 : delta);
   };
 
-  const handleDragEnd = () => {
-    if (startX === null) {
-      return;
-    }
-
-    if (Math.abs(dragX) > 90) {
-      finishSwipe(dragX > 0 ? "right" : "left");
-      return;
-    }
-
-    resetDrag();
+  const handlePointerUp = () => {
+    if (startXRef.current === null) return;
+    startXRef.current = null;
+    setIsDragging(false);
+    if (dragX < -SWIPE_THRESHOLD) goNext();
+    else if (dragX > SWIPE_THRESHOLD && !isFirst) goPrev();
+    else setDragX(0);
   };
 
-  const renderInteractiveText = (
-    text: string,
-    terms: GlossaryTermEntity[] | undefined
-  ) => {
-    const segments = getInteractiveSegments(text, terms);
-
-    return segments.map((segment, index) => {
-      if (typeof segment === "string") {
-        return (
-          <Fragment key={`${segment}-${index}`}>{segment}</Fragment>
-        );
-      }
-
-      return (
+  const renderText = (text: string, terms: GlossaryTermEntity[] | undefined) =>
+    getInteractiveSegments(text, terms).map((segment, i) =>
+      typeof segment === "string" ? (
+        <Fragment key={i}>{segment}</Fragment>
+      ) : (
         <button
-          key={`${segment.id}-${index}`}
+          key={i}
           type="button"
-          onClick={() => onSelectTerm(segment)}
           data-term-trigger="true"
-          className="rounded-md bg-primary/10 px-1.5 py-0.5 font-medium text-foreground underline decoration-primary/50 underline-offset-4 transition-colors hover:bg-primary/15"
+          onClick={() => onSelectTerm(segment)}
+          aria-label={`${segment.term}の意味を見る`}
+          className="rounded-md bg-amber-100 px-1 font-semibold text-foreground underline decoration-amber-500 decoration-dotted decoration-2 underline-offset-4 transition-colors hover:bg-amber-200"
         >
           {segment.term}
         </button>
-      );
-    });
-  };
+      ),
+    );
+
+  const hasTerms = article.cards.some(
+    (card) =>
+      card.highlightedTerms?.length || card.headlineHighlightedTerms?.length,
+  );
 
   return (
-    <section className="flex flex-1 flex-col justify-center space-y-5">
-      <div className="flex gap-2">
-        {article.cards.map((card, index) => (
+    <section
+      ref={sectionRef}
+      aria-roledescription="カルーセル"
+      aria-label="3枚でわかるニュース"
+      className="mt-4 flex flex-1 flex-col gap-4"
+    >
+      <div className="flex gap-2" aria-hidden="true">
+        {article.cards.map((card, i) => (
           <div
-            key={card.label}
+            key={card.label + i}
             className="h-1 flex-1 overflow-hidden rounded-full bg-muted"
           >
             <div
               className={cn(
                 "h-full transition-all",
-                index <= currentCardIndex ? theme.lineClassName : "bg-foreground/15"
+                i <= index ? theme.lineClassName : "bg-foreground/10",
               )}
             />
           </div>
@@ -197,99 +151,108 @@ export function StoryCardsSection({
         <Badge variant="outline" className={theme.badgeClassName}>
           {article.category}
         </Badge>
-        <span className="text-xs text-muted-foreground">{article.timestamp}</span>
+        <span className="text-xs text-muted-foreground">
+          {formatNewsDate(article.timestamp)}
+        </span>
       </div>
 
-      <div className="relative mx-auto h-[500px] w-full max-w-[360px]">
+      <div className="relative mx-auto h-[clamp(300px,calc(100svh-360px),480px)] w-full">
         {visibleCards
           .map((card, stackIndex) => {
-            const isTopCard = stackIndex === 0;
-            const stackOffset = stackIndex * 12;
-            const stackScale = 1 - stackIndex * 0.04;
+            const isTop = stackIndex === 0;
+            const cardIndex = index + stackIndex;
             return (
-              <Card
-                key={`${card.label}-${currentCardIndex + stackIndex}`}
+              <div
+                key={`${card.label}-${cardIndex}`}
+                role={isTop ? "group" : undefined}
+                aria-roledescription={isTop ? "スライド" : undefined}
+                aria-label={
+                  isTop
+                    ? `${cardIndex + 1}枚目 / ${total}枚：${card.label}`
+                    : undefined
+                }
+                aria-hidden={!isTop}
                 className={cn(
-                  "absolute inset-x-0 top-0 min-h-[440px] justify-between border border-zinc-300 bg-white shadow-[0_18px_44px_rgba(0,0,0,0.16)]",
-                  isTopCard && "touch-none select-none",
-                  !isTopCard && "pointer-events-none"
+                  "absolute inset-0 flex flex-col overflow-hidden rounded-3xl border bg-card shadow-[0_12px_32px_rgba(0,0,0,0.12)]",
+                  isTop
+                    ? "cursor-grab touch-pan-y select-none active:cursor-grabbing"
+                    : "pointer-events-none",
                 )}
                 style={{
                   zIndex: 30 - stackIndex,
-                  transform: isTopCard
-                    ? `translate3d(${dragX}px, 0, 0) rotate(${dragX / 18}deg)`
-                    : `translate3d(0, ${stackOffset}px, 0) scale(${stackScale})`,
-                  opacity: isTopCard ? 1 : 1 - stackIndex * 0.12,
+                  transform: isTop
+                    ? `translate3d(${dragX}px, 0, 0) rotate(${dragX / 24}deg)`
+                    : `translate3d(0, ${stackIndex * 10}px, 0) scale(${1 - stackIndex * 0.04})`,
+                  opacity: isTop ? 1 : 1 - stackIndex * 0.25,
                   transition: isDragging
                     ? "none"
-                    : "transform 180ms ease, opacity 180ms ease",
+                    : `transform ${FLY_OUT_MS}ms ease, opacity ${FLY_OUT_MS}ms ease`,
                 }}
-                onMouseDown={
-                  isTopCard
-                    ? (event) => {
-                        const target = event.target as HTMLElement;
-                        if (target.closest("[data-term-trigger='true']")) return;
-                        handleDragStart(event.clientX);
-                      }
-                    : undefined
-                }
-                onMouseMove={
-                  isTopCard ? (event) => handleDragMove(event.clientX) : undefined
-                }
-                onMouseUp={isTopCard ? handleDragEnd : undefined}
-                onMouseLeave={isTopCard && isDragging ? handleDragEnd : undefined}
-                onTouchStart={
-                  isTopCard
-                    ? (event) => {
-                        const target = event.target as HTMLElement;
-                        if (target.closest("[data-term-trigger='true']")) return;
-                        handleDragStart(event.touches[0]?.clientX ?? 0);
-                      }
-                    : undefined
-                }
-                onTouchMove={
-                  isTopCard
-                    ? (event) => handleDragMove(event.touches[0]?.clientX ?? 0)
-                    : undefined
-                }
-                onTouchEnd={isTopCard ? handleDragEnd : undefined}
-                onTouchCancel={isTopCard ? resetDrag : undefined}
+                onPointerDown={isTop ? handlePointerDown : undefined}
+                onPointerMove={isTop ? handlePointerMove : undefined}
+                onPointerUp={isTop ? handlePointerUp : undefined}
+                onPointerCancel={isTop ? handlePointerUp : undefined}
               >
-                <CardHeader className="gap-3 pt-6">
-                  <p className="text-sm text-muted-foreground">{card.label}</p>
-                  <CardTitle className="text-[1.9rem] leading-tight">
-                    {renderInteractiveText(
-                      card.headline,
-                      card.headlineHighlightedTerms
-                    )}
-                  </CardTitle>
-                </CardHeader>
-
-                <CardContent className="pb-0 text-lg leading-8 text-muted-foreground">
-                  <p>{renderInteractiveText(card.body, card.highlightedTerms)}</p>
-                </CardContent>
-              </Card>
+                <div
+                  className={cn("h-1.5 w-full shrink-0", theme.lineClassName)}
+                  aria-hidden="true"
+                />
+                {/* 後ろに重なっているカードは中身を描かない（はみ出して透けて見えるのを防ぐ） */}
+                {isTop ? (
+                  <div className="flex flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-6 pt-5 pb-6">
+                    <p className="text-sm font-semibold text-muted-foreground">
+                      {card.label}
+                    </p>
+                    <h2 className="text-[1.6rem] leading-snug font-bold">
+                      {renderText(card.headline, card.headlineHighlightedTerms)}
+                    </h2>
+                    <p className="text-[1.0625rem] leading-8 text-foreground/80">
+                      {renderText(card.body, card.highlightedTerms)}
+                    </p>
+                  </div>
+                ) : null}
+              </div>
             );
           })
           .reverse()}
       </div>
 
-      <div className="flex items-center justify-between gap-3">
-        <Button
+      <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+        <Hand className="size-3.5" aria-hidden="true" />
+        {isLast ? "左にスワイプで読了" : "左にスワイプで次へ"}
+        {hasTerms ? "・黄色い言葉はタップで解説" : ""}
+      </p>
+
+      <div className="flex items-center justify-center gap-6">
+        <button
           type="button"
-          variant="ghost"
-          size="icon"
           onClick={goPrev}
-          disabled={isFirstCard}
+          disabled={isFirst}
+          aria-label="前のカード"
+          className="flex size-11 items-center justify-center rounded-full border transition-opacity hover:bg-muted disabled:opacity-30"
         >
           <ChevronLeft className="size-5" />
-        </Button>
-        <p className="text-center text-xs text-muted-foreground">
-          {currentCardIndex + 1} / {article.cards.length}
+        </button>
+        <p
+          className="text-sm text-muted-foreground tabular-nums"
+          aria-live="polite"
+        >
+          {index + 1} / {total}
         </p>
-        <Button type="button" variant="ghost" size="icon" onClick={goNext}>
-          <ChevronRight className="size-5" />
-        </Button>
+        <button
+          type="button"
+          onClick={goNext}
+          aria-label={isLast ? "読み終える" : "次のカード"}
+          className={cn(
+            "flex h-11 items-center justify-center gap-1 rounded-full px-4 text-sm font-semibold transition-colors",
+            isLast
+              ? "bg-foreground text-background hover:bg-foreground/90"
+              : "border hover:bg-muted",
+          )}
+        >
+          {isLast ? "読了" : null}
+          <ChevronRight className="size-5" aria-hidden="true" />
+        </button>
       </div>
     </section>
   );

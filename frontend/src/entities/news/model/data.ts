@@ -11,8 +11,12 @@ const rawNewsData: RawNewsEntity[] = [
     headline: "予算が間に合わない⁉️💦とりあえず8.6兆円でしのぐヨ💸",
     timestamp: "2026/03/26",
     notificationHook: "つなぎの予算8.6兆円⁉️💸 生活に必要なお金は止まらないから安心してネ✨ ｵｼﾞｻﾝも一安心だヨ〜💪😎",
+    sources: [
+      { name: "財務省", url: "https://www.mof.go.jp/policy/budget/budger_workflow/budget/fy2026/R8zantei_01.pdf", kind: "official" },
+      { name: "北海道新聞", url: "https://www.hokkaido-np.co.jp/article/1293042", kind: "media" },
+    ],
     thumbnail: {
-      imageUrl: "/image/article_20.png",
+      imageUrl: "/image/article_20.webp",
       alt: "つなぎの予算案に関するニュース",
     },
     cards: [
@@ -42,8 +46,12 @@ const rawNewsData: RawNewsEntity[] = [
     headline: "動画AIのSoraが終了⁉️💦おぢさんビックリﾀﾞﾖ😱",
     timestamp: "2026/03/26",
     notificationHook: "Soraが終了しちゃう⁉️😱 ディズニーとの計画も中止だなんてビックリだヨ💦 技術の進歩は止まらないネ〜😰",
+    sources: [
+      { name: "ビジネス+IT", url: "https://www.sbbit.jp/article/cont1/183236", kind: "media" },
+      { name: "マイナビニュース", url: "https://news.mynavi.jp/article/20260325-4258268/", kind: "media" },
+    ],
     thumbnail: {
-      imageUrl: "/image/article_19.png",
+      imageUrl: "/image/article_19.webp",
       alt: "動画AI Sora終了のニュース",
     },
     cards: [
@@ -56,8 +64,8 @@ const rawNewsData: RawNewsEntity[] = [
       {
         id: "2",
         label: "なんで？",
-        headline: "もっと儲かるお仕事に集中するみたいﾀﾞﾈ🤔",
-        body: "会社を大きくして株式市場に上場するため、動画生成よりも企業向けのサービスや、プログラミングを手伝うAIなど、より利益が出やすい分野に力を入れることに決めたからです。",
+        headline: "ほかのAI開発に集中するみたいﾀﾞﾈ🤔",
+        body: "動画を作るAIには、計算のためのコンピューターの力（計算資源）がたくさん必要です。OpenAIは、その力を、自分で仕事を進めるAI（AIエージェント）や、ロボット向けの研究などに集中させると説明しています。",
       },
       {
         id: "3",
@@ -73,8 +81,11 @@ const rawNewsData: RawNewsEntity[] = [
     headline: "アメリカとイランが仲直り⁉️🤔まだまだ難しそうﾀﾞﾈ💦",
     timestamp: "2026/03/26",
     notificationHook: "アメリカとイランが仲直り⁉️🕊️ 中東が平和になってガソリン代も安くなってほしいネ⛽✨ ｵｼﾞｻﾝ期待しちゃうヨ💪😎",
+    sources: [
+      { name: "ロイター（Al-Monitor 掲載・英語）", url: "https://www.al-monitor.com/originals/2026/03/iran-says-it-reviewing-us-ceasefire-plan-no-talks-trump-says-tehran-leaders-want", kind: "media" },
+    ],
     thumbnail: {
-      imageUrl: "/image/article_18.png",
+      imageUrl: "/image/article_18.webp",
       alt: "アメリカとイランの関係改善に関するニュース",
     },
     cards: [
@@ -104,8 +115,11 @@ const rawNewsData: RawNewsEntity[] = [
     headline: "海外旅行は要注意⁉️💦世界中で警戒が必要ﾀﾞﾖ😱",
     timestamp: "2026/03/23",
     notificationHook: "世界中で警戒が必要⁉️😱 海外旅行や留学に行く人は、最新情報をチェックしてネ✈️🙏 ｵｼﾞｻﾝ心配だヨ💦",
+    sources: [
+      { name: "外務省 海外安全ホームページ", url: "https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2026C021.html", kind: "official" },
+    ],
     thumbnail: {
-      imageUrl: "/image/article_17.png",
+      imageUrl: "/image/article_17.webp",
       alt: "全世界への注意喚起のニュース",
     },
     cards: [
@@ -135,8 +149,11 @@ const rawNewsData: RawNewsEntity[] = [
     headline: "予算案が間に合わない⁉️💦おぢさん😎ハラハラﾀﾞﾈ❗",
     timestamp: "2026/03/24",
     notificationHook: "来年度の予算が決まらないかも⁉️😱💦 国のお金が止まっちゃったら大変だヨ〜😭💸 ｵｼﾞｻﾝもハラハラしちゃうネ💦",
+    sources: [
+      { name: "財務省", url: "https://www.mof.go.jp/policy/budget/budger_workflow/budget/fy2026/R8zantei_01.pdf", kind: "official" },
+    ],
     thumbnail: {
-      imageUrl: "/image/article_16.png",
+      imageUrl: "/image/article_16.webp",
       alt: "予算案成立難航のニュース",
     },
     cards: [
@@ -165,16 +182,19 @@ const rawNewsData: RawNewsEntity[] = [
     category: "国際",
     headline: "大使館に侵入⁉️💦中国がカンカンに怒ってるヨ😱",
     timestamp: "2026/03/25",
-    notificationHook: "中国大使館に侵入⁉️😱 自衛官が逮捕されちゃったヨ👮♂💦 日中の関係が心配だネ〜😰 ｵｼﾞｻﾝ不安で夜も眠れないヨ😢💦",
+    notificationHook: "中国大使館に侵入⁉️😱 自衛官が逮捕されちゃったヨ👮‍♂️💦 日中の関係が心配だネ〜😰 ｵｼﾞｻﾝ不安で夜も眠れないヨ😢💦",
+    sources: [
+      { name: "文春オンライン", url: "https://bunshun.jp/articles/-/87546", kind: "media" },
+    ],
     thumbnail: {
-      imageUrl: "/image/article_15.png",
+      imageUrl: "/image/article_15.webp",
       alt: "中国大使館への侵入ニュース",
     },
     cards: [
       {
         id: "1",
         label: "何が起きた？",
-        headline: "自衛官が大使館に侵入❗逮捕されちゃったヨ👮♂💦",
+        headline: "自衛官が大使館に侵入❗逮捕されちゃったヨ👮‍♂️💦",
         body: "東京都にある中国大使館に、23歳の陸上自衛官が侵入し、逮捕されました。大使館の敷地内からは、この自衛官が持ち込んだとみられる包丁が見つかっています。",
       },
       {
@@ -197,8 +217,12 @@ const rawNewsData: RawNewsEntity[] = [
     headline: "大阪のシカさん🦌✨受け入れ先見つかりそうﾀﾞﾈ❗😎",
     timestamp: "2026/03/25",
     notificationHook: "大阪のシカさん🦌無事に捕獲されたヨ〜❗👏✨ 殺処分ナシでヨカッタヨネ〜😂 ｵｼﾞｻﾝも一安心ﾀﾞヨ💕",
+    sources: [
+      { name: "週刊女性PRIME", url: "https://www.jprime.jp/articles/-/41058", kind: "media" },
+      { name: "共同通信（熊本日日新聞 掲載）", url: "https://kumanichi.com/articles/1976572", kind: "media" },
+    ],
     thumbnail: {
-      imageUrl: "/image/article_14.png",
+      imageUrl: "/image/article_14.webp",
       alt: "大阪のシカ捕獲 neighborhood ニュース",
     },
     cards: [
@@ -228,8 +252,11 @@ const rawNewsData: RawNewsEntity[] = [
     headline: "CO2濃度が過去最高ﾀﾞﾖ❗地球がアッチッチだネ💦",
     timestamp: "2026/03/24",
     notificationHook: "息苦しくなっちゃうネ😅地球温暖化、マズイかも⁉️オジサン心配ﾀﾞﾖ💦",
+    sources: [
+      { name: "気象庁", url: "https://www.jma.go.jp/jma/press/2603/24b/2026co2.html", kind: "official" },
+    ],
     thumbnail: {
-      imageUrl: "/image/article_13.png",
+      imageUrl: "/image/article_13.webp",
       alt: "CO2濃度過去最高のニュース",
     },
     cards: [
@@ -257,10 +284,13 @@ const rawNewsData: RawNewsEntity[] = [
     id: "7",
     category: "政治",
     headline: "ﾄﾗﾝﾌﾟ😎高市総理✨絶賛ﾀﾞﾖ👏🇺🇸 ",
-    timestamp: "2026/03/25",
-    notificationHook: "トランプ氏が高市総理を絶賛してるヨ〜❗😲✨ 日米同盟も安泰だネ❗オジサンも鼻が高いヨ💪😤",
+    timestamp: "2026/03/20",
+    notificationHook: "トランプ氏が高市総理を絶賛してるヨ〜❗😲✨ 日米関係はこれからどうなるカナ❓🤔 オジサンも注目してるヨ👀",
+    sources: [
+      { name: "外務省", url: "https://www.mofa.go.jp/mofaj/na/na1/us/pageit_000001_00014.html", kind: "official" },
+    ],
     thumbnail: {
-      imageUrl: "/image/article_10.png",
+      imageUrl: "/image/article_10.webp",
       alt: "トランプ氏と高市総理の会談イメージ",
     },
     cards: [
@@ -291,7 +321,7 @@ const rawNewsData: RawNewsEntity[] = [
     timestamp: "2026/03/25",
     notificationHook: "イランが海で大暴れ⁉️😱 国際社会もカンカンだヨ❗💢 石油が心配だナァ〜🥺💦",
     thumbnail: {
-      imageUrl: "/image/article_8.png",
+      imageUrl: "/image/article_8.webp",
       alt: "イラン情勢と海上輸送の緊張を示すイメージ",
     },
     cards: [
@@ -320,9 +350,12 @@ const rawNewsData: RawNewsEntity[] = [
     category: "経済",
     headline: "日経平均📈爆上げ🚀5万4千円✨ﾀﾞﾖ😎",
     timestamp: "2026/03/25",
-    notificationHook: "日経平均が5万4千円まで爆上げ🚀🚀 ウハウハだネ❗オジサンの持ってる株も…❓😏✨",
+    notificationHook: "日経平均が5万4千円まで爆上げ🚀🚀 ビックリだネ❗ でも株価は上がったり下がったりするから要チェックだヨ😎📊",
+    sources: [
+      { name: "ロイター（ニューズウィーク日本版 掲載）", url: "https://www.newsweekjapan.jp/articles/-/317475", kind: "media" },
+    ],
     thumbnail: {
-      imageUrl: "/image/article_11.png",
+      imageUrl: "/image/article_11.webp",
       alt: "株価上昇を示すマーケットチャートのイメージ",
     },
     cards: [
@@ -340,8 +373,12 @@ const rawNewsData: RawNewsEntity[] = [
     headline: "Sora終〜了‼️😱動画🤖ｻﾖﾅﾗ😭💦",
     timestamp: "2026/03/25",
     notificationHook: "動画生成AIのSoraが終わっちゃうんだって〜😭💦 技術の進歩は早いネェ〜😰",
+    sources: [
+      { name: "ビジネス+IT", url: "https://www.sbbit.jp/article/cont1/183236", kind: "media" },
+      { name: "GIGAZINE", url: "https://gigazine.net/news/20260325-openai-announces-shut-down-sora/", kind: "media" },
+    ],
     thumbnail: {
-      imageUrl: "/image/article_6.png",
+      imageUrl: "/image/article_6.webp",
       alt: "動画生成AIサービス終了のイメージ",
     },
     cards: [
@@ -361,7 +398,7 @@ const rawNewsData: RawNewsEntity[] = [
         id: "3",
         label: "私生活への影響",
         headline: "ﾃﾞｨｽﾞﾆｰ🐭契約🤝どうなるｶﾅ❓🤔",
-        body: "偽の動画への悪用懸念も背景にあったと見られます。また、ディズニーキャラクターを使える10億ドル規模の契約への影響は不明です。今後は個人向けより, 企業向けのAIツールが主流になりそうです。",
+        body: "偽の動画への悪用懸念も背景にあったと見られます。また、ディズニーキャラクターを使える10億ドル規模の契約への影響は不明です。今後は個人向けより、企業向けのAIツールが主流になりそうです。",
       },
     ],
   },
@@ -371,8 +408,12 @@ const rawNewsData: RawNewsEntity[] = [
     headline: "Sora終〜了‼️😱ﾃﾞｨｽﾞﾆｰ🐭撤退ﾀﾞﾖ",
     timestamp: "2026/03/25",
     notificationHook: "Sora終了でディズニーも撤退⁉️😱 著作権の問題はムズカシイネ〜😵‍💫💦",
+    sources: [
+      { name: "GIGAZINE", url: "https://gigazine.net/news/20260325-openai-announces-shut-down-sora/", kind: "media" },
+      { name: "マイナビニュース", url: "https://news.mynavi.jp/article/20260325-4258268/", kind: "media" },
+    ],
     thumbnail: {
-      imageUrl: "/image/article_7.png",
+      imageUrl: "/image/article_7.webp",
       alt: "Sora終了と契約撤退を示すイメージ",
     },
     cards: [
@@ -380,7 +421,7 @@ const rawNewsData: RawNewsEntity[] = [
         id: "1",
         label: "何が起きた？",
         headline: "Sora終了😭ﾃﾞｨｽﾞﾆｰ🐭撤退",
-        body: "OpenAIが動画生成アプリ「Sora」の終了を発表しました。これを受け、ディズニーは約1500億円規模の投資契約を解除しました。予定されていたディズニーキャラクターの利用も中止となります。",
+        body: "OpenAIが動画生成アプリ「Sora」の終了を発表しました。これを受け、ディズニーとの約10億ドル（約1600億円）規模の提携も解消されることになりました。予定されていたディズニーキャラクターの利用も中止となります。",
       },
       {
         id: "2",
@@ -402,11 +443,14 @@ const rawNewsData: RawNewsEntity[] = [
     headline: "G7激怒❗💢ｲﾗﾝ🇮🇷にお説教ﾀﾞﾖ😎⛽ ",
     timestamp: "2026/03/25",
     thumbnail: {
-      imageUrl: "/image/article_12.png",
+      imageUrl: "/image/article_12.webp",
       alt: "G7声明と中東情勢のイメージ",
     },
     notificationHook:
       "ガソリン代が上がっちゃうかもネ〜😭💸 世界の動きから目が離せないヨ❗",
+    sources: [
+      { name: "外務省", url: "https://www.mofa.go.jp/mofaj/press/release/pressit_000001_03528.html", kind: "official" },
+    ],
     cards: [
       {
         label: "何が起きた？",
@@ -433,16 +477,18 @@ const rawNewsData: RawNewsEntity[] = [
     timestamp: "2026/03/25",
     notificationHook:
       "春闘で賃上げがドンドン進んでるらしいヨ〜😳💰 就活の空気もガラッと変わるかもネ❗ オジサン的にはイイ時代になったナァ〜🥹✨",
+    sources: [
+      { name: "労働政策研究・研修機構", url: "https://www.jil.go.jp/kokunai/topics/mm/20260327a.html", kind: "official" },
+    ],
     thumbnail: {
-      imageUrl: "/image/article_5.png",
+      imageUrl: "/image/article_5.webp",
       alt: "賃上げニュースを表す給料明細のイメージ",
     },
-    isSaved: true,
     cards: [
       {
         label: "何が起きた？",
         headline: "給料が5%以上もアップだって❗❗📈🎊✨ スゴイ時代だネェ〜😆",
-        body: "今年の春闘で、大手企業を中心に給料が平均5%以上アップすることが決まったんだヨ〜❗😲✨ コレ、なんと30年ぶりの高水準なんだって❗❗ オジサンの若い頃にはこんなコトなかったナァ〜🥺💦",
+        body: "今年の春闘で、大手企業を中心に給料が平均5%以上アップすることが決まったんだヨ〜❗😲✨ 5%超えは、なんと3年連続なんだって❗❗ オジサンの若い頃にはこんなコトなかったナァ〜🥺💦",
       },
       {
         label: "なんで上がってるの？",
@@ -451,7 +497,7 @@ const rawNewsData: RawNewsEntity[] = [
         body: "物価がドンドン上がり続けてるから、給料が上がらないと実質的に生活が苦しくなっちゃうんだヨネ〜😢💦 だから労働組合がガンバって強く賃上げを求めたんだって❗💪✨ エライ❗❗",
       },
       {
-        label: "自分への影響",
+        label: "私生活への影響",
         headline: "初任給アップの流れが広がるかもヨ〜👀✨ ワクワクだネ❗🎶",
         body: "大手企業の賃上げが中小企業にも広がれば、就活生や若手クンたちの待遇もグーンとよくなるかもネ❗😆🙌 オジサン応援してるヨ〜📣✨",
       },
@@ -466,7 +512,7 @@ const rawNewsData: RawNewsEntity[] = [
     notificationHook:
       "米中の関税ﾊﾞﾄﾙ、また空気がﾋﾟﾘﾋﾟﾘしてるヨ〜😰💦 物価にもﾋﾋﾞｷそうだし、ｵｼﾞｻﾝ心配だﾅｧ〜🥺💭",
     thumbnail: {
-      imageUrl: "/image/article_3.png",
+      imageUrl: "/image/article_3.webp",
       alt: "米中の関税摩擦を示すイメージ",
     },
     cards: [
@@ -482,7 +528,7 @@ const rawNewsData: RawNewsEntity[] = [
         body: "対立の背景には、最先端技術、とりわけ半導体分野における覇権争いがあります。両国の競争は単なる経済的利益にとどまらず、安全保障政策とも深く結びついており、問題の構造は複雑かつ長期的なものとなっています。",
       },
       {
-        label: "自分への影響",
+        label: "私生活への影響",
         headline:
           "ｽﾏﾎやｶﾞｼﾞｪｯﾄの値段が上がっちゃうかも📦😱 ｵｼﾞｻﾝの新しいiPhoneが〜💦",
         body: "米中間のサプライチェーン（供給網）が不安定化すると、電子機器や半導体部品の調達コストが上昇し、スマートフォンをはじめとする消費者向け製品の価格に転嫁される可能性があります。家計への影響を最小限に抑えるため、各国政府による対応策の動向が注目されます。",
@@ -498,10 +544,9 @@ const rawNewsData: RawNewsEntity[] = [
     notificationHook:
       "生成AIで仕事の中身がｶﾞﾗｯと変わるって話、いよいよ現実味が出てきちゃったヨ〜😳💦 ｵｼﾞｻﾝもAI勉強しなきゃﾀﾞﾒかﾅ〜📚😅",
     thumbnail: {
-      imageUrl: "/image/article_4.png",
+      imageUrl: "/image/article_4.webp",
       alt: "AIと仕事の変化を表すイメージ",
     },
-    isSaved: true,
     cards: [
       {
         label: "何が起きた？",
@@ -515,7 +560,7 @@ const rawNewsData: RawNewsEntity[] = [
         body: "データ入力、文書作成、翻訳、カスタマーサポートなど、手順が定型化された業務はAIによる代替が進みやすいとされています。専門家の間では、こうしたルーティン業務の自動化が今後数年で急速に拡大するとの見方が広まっています。",
       },
       {
-        label: "自分への影響",
+        label: "私生活への影響",
         headline:
           "就活ではAIを使える前提がﾄﾞﾝﾄﾞﾝ強くなりそうだヨ〜📚💪 ｷﾐなら大丈夫❗✨",
         body: "今後の就職活動や職場環境においては、AIツールを適切に活用する能力が基本的なスキルとして求められるようになると予想されます。同時に、AIが代替しにくい創造的思考や対人コミュニケーション能力の重要性も一層高まっており、両者を組み合わせた人材育成が課題となっています。",
@@ -531,7 +576,7 @@ const rawNewsData: RawNewsEntity[] = [
     notificationHook:
       "選挙が近いのに若い人の投票率が低いらしいヨ〜😥💦 生活にもｹｯｺｳﾋﾋﾞｸ大事な話なんだけどﾅｧ〜🤔 ｵｼﾞｻﾝからのお願い、投票行ってﾈ🙏✨",
     thumbnail: {
-      imageUrl: "/image/article_2.png",
+      imageUrl: "/image/article_2.webp",
       alt: "若者の投票参加をテーマにしたイメージ",
     },
     cards: [
@@ -546,7 +591,7 @@ const rawNewsData: RawNewsEntity[] = [
         body: "若年層の投票率が低迷している背景には、政治への関心の低さや、投票行動が自分の生活に与える影響を実感しにくいことが挙げられています。しかし、地方政治の決定は教育・福祉・交通など身近な分野に直接反映されるため、若い世代の政治参加は特に重要です。",
       },
       {
-        label: "自分への影響",
+        label: "私生活への影響",
         headline: "学費支援や交通政策にもつながるんだヨ〜📱✨ 知らなかったでしょ❓😏",
         body: "地方自治体の政策は、奨学金制度の拡充、子育て支援、公共交通の整備など、学生や若い世代の日常生活に深く関わるテーマを多く含んでいます。選挙での意思表示は、こうした政策の優先順位に影響を与える有効な手段であり、積極的な投票参加が求められます。",
       },
@@ -560,7 +605,7 @@ const rawNewsData: RawNewsEntity[] = [
     notificationHook:
       "都市部の家賃、またｼﾞﾜｼﾞﾜ上がってるみたいだヨ〜😰💦 一人暮らし勢には地味にｷﾂｲよﾈ〜😢 ｵｼﾞｻﾝも昔苦労したﾅｧ〜🥺💭",
     thumbnail: {
-      imageUrl: "/image/article_1.png",
+      imageUrl: "/image/article_1.webp",
       alt: "都市部の家賃上昇を表す賃貸住宅のイメージ",
     },
     cards: [
@@ -577,7 +622,7 @@ const rawNewsData: RawNewsEntity[] = [
         body: "建築資材の高騰と慢性的な人手不足による建設コストの上昇に加え、都市部への継続的な人口集中が賃貸需要を押し上げていることが主な要因とされています。供給が需要に追いつかない状況が、家賃水準の上昇を後押ししています。",
       },
       {
-        label: "自分への影響",
+        label: "私生活への影響",
         headline:
           "進学や就職で住む場所選びがﾏｽﾏｽ重要になるヨ〜💡 ｵｼﾞｻﾝに相談してﾈ❗😆",
         body: "家賃の上昇傾向が続く中、進学や就職に伴う住居選びでは、通学・通勤距離だけでなく、エリアごとの家賃水準や初期費用の比較検討がこれまで以上に重要になっています。公的な住宅支援制度や学生向け補助制度の活用も、選択肢の一つとして検討する価値があります。",
@@ -586,9 +631,19 @@ const rawNewsData: RawNewsEntity[] = [
   },
 ];
 
-export const newsData: NewsEntity[] = rawNewsData.map((article) => ({
-  ...article,
-  thumbnail: article.thumbnail ?? {
-    alt: `${article.category}ニュースのサムネイル`,
-  },
-}));
+/** 新しい順（日付 → id の降順）に並べた記事一覧。表示順が毎回変わらないように固定する。 */
+export const newsData: NewsEntity[] = rawNewsData
+  .map((article) => ({
+    ...article,
+    thumbnail: article.thumbnail ?? {
+      alt: `${article.category}ニュースのサムネイル`,
+    },
+  }))
+  .sort(
+    (a, b) =>
+      b.timestamp.localeCompare(a.timestamp) || Number(b.id) - Number(a.id),
+  );
+
+export function findNewsById(newsId: string): NewsEntity | null {
+  return newsData.find((article) => article.id === newsId) ?? null;
+}
