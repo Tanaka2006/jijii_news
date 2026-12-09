@@ -1,77 +1,77 @@
 import { NextResponse } from "next/server";
-import webpush from "web-push";
 
+import { findNewsById } from "@/entities/news/model/data";
 import {
-  getPushAdminSecret,
-  getStoredSubscriptions,
+  buildArticlePayload,
+  getSubscribers,
   getWebPushConfig,
-  removeStoredSubscription,
+  isAuthorizedAdminRequest,
+  sendPush,
+  type PushPayload,
 } from "@/lib/push";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
+/**
+ * 管理用: 全員に通知を送る。
+ * - { "articleId": "20" } を送ると、その記事のおじさん構文通知を
+ *   カテゴリ設定が合う人にだけ送る
+ * - { "title": "...", "body": "...", "url": "/" } で自由な通知も送れる
+ */
 export async function POST(request: Request) {
-  const config = getWebPushConfig();
-  if (!config) {
+  if (!getWebPushConfig()) {
     return NextResponse.json(
       { error: "Push env vars are not configured." },
       { status: 500 },
     );
   }
-
-  const secret = getPushAdminSecret();
-  const authHeader = request.headers.get("authorization");
-  if (!secret || authHeader !== `Bearer ${secret}`) {
+  if (!isAuthorizedAdminRequest(request)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
-  const body = (await request.json()) as { title?: unknown; url?: unknown };
-  const title =
-    typeof body.title === "string" && body.title.trim().length > 0
-      ? body.title.trim()
-      : null;
-  const url =
-    typeof body.url === "string" && body.url.trim().length > 0
-      ? body.url.trim()
-      : "/";
+  const body = (await request.json().catch(() => ({}))) as Record<
+    string,
+    unknown
+  >;
+  const article =
+    typeof body.articleId === "string" ? findNewsById(body.articleId) : null;
 
-  if (!title) {
-    return NextResponse.json({ error: "Title is required." }, { status: 400 });
+  let payload: PushPayload | null = article
+    ? buildArticlePayload(article)
+    : null;
+  if (!payload) {
+    const title = typeof body.title === "string" ? body.title.trim() : "";
+    if (!title) {
+      return NextResponse.json(
+        { error: "articleId or title is required." },
+        { status: 400 },
+      );
+    }
+    payload = {
+      title,
+      body: typeof body.body === "string" ? body.body : "",
+      url:
+        typeof body.url === "string" && body.url.startsWith("/")
+          ? body.url
+          : "/",
+    };
   }
 
-  webpush.setVapidDetails(
-    config.subject,
-    config.publicKey,
-    config.privateKey,
+  const subscribers = await getSubscribers();
+  const targets = article
+    ? subscribers.filter((s) => s.categories.includes(article.category))
+    : subscribers;
+
+  const results = await Promise.all(
+    targets.map((s) => sendPush(s.subscription, payload)),
   );
 
-  const subscriptions = await getStoredSubscriptions();
-  let sent = 0;
-
-  for (const subscription of subscriptions) {
-    try {
-      await webpush.sendNotification(
-        subscription,
-        JSON.stringify({
-          title,
-          url,
-        }),
-      );
-      sent += 1;
-    } catch (error) {
-      const statusCode =
-        typeof error === "object" &&
-        error !== null &&
-        "statusCode" in error &&
-        typeof error.statusCode === "number"
-          ? error.statusCode
-          : 0;
-
-      if (statusCode === 404 || statusCode === 410) {
-        await removeStoredSubscription(subscription.endpoint);
-      }
-    }
-  }
-
-  return NextResponse.json({ ok: true, sent, total: subscriptions.length });
+  return NextResponse.json({
+    ok: true,
+    sent: results.filter((r) => r === "sent").length,
+    gone: results.filter((r) => r === "gone").length,
+    failed: results.filter((r) => r === "failed").length,
+    total: targets.length,
+  });
 }

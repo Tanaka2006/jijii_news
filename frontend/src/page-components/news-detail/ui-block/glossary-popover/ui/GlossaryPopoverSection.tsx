@@ -1,5 +1,9 @@
-import type { GlossaryTermEntity } from "@/entities/glossary-term/model/types";
+"use client";
 
+import { MessageCircleQuestion } from "lucide-react";
+
+import type { GlossaryTermEntity } from "@/entities/glossary-term/model/types";
+import { Button } from "@/shared/ui/shadcn/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -10,31 +14,47 @@ import {
 
 interface GlossaryPopoverSectionProps {
   term: GlossaryTermEntity | null;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onClose: () => void;
+  onAskJijii: (term: GlossaryTermEntity) => void;
 }
 
 export function GlossaryPopoverSection({
   term,
-  open,
-  onOpenChange,
+  onClose,
+  onAskJijii,
 }: GlossaryPopoverSectionProps) {
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="mx-auto max-w-md rounded-t-3xl">
-        <SheetHeader className="pt-6 pb-24">
+    <Sheet open={term !== null} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent
+        side="bottom"
+        className="mx-auto max-w-md rounded-t-3xl pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+      >
+        <SheetHeader className="pt-6">
           <SheetTitle className="text-xl">
             {term?.term}
             {term ? (
               <span className="ml-2 text-sm font-normal text-muted-foreground">
-                ({term.reading})
+                （{term.reading}）
               </span>
             ) : null}
           </SheetTitle>
-          <SheetDescription className="break-words text-sm leading-7 text-muted-foreground">
+          <SheetDescription className="text-base leading-7 break-words text-foreground/80">
             {term?.description}
           </SheetDescription>
         </SheetHeader>
+        {term ? (
+          <div className="px-4">
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 w-full"
+              onClick={() => onAskJijii(term)}
+            >
+              <MessageCircleQuestion className="size-4" />
+              じじいにもっと詳しく聞く
+            </Button>
+          </div>
+        ) : null}
       </SheetContent>
     </Sheet>
   );

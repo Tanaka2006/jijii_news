@@ -4,21 +4,21 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "じじいにゅーす",
     short_name: "じじいにゅーす",
-    description: "ニュースタイトルをスマホへ通知するアプリ",
+    description:
+      "おじさん構文の通知から、3枚のカードでニュースをざっくり理解できるアプリ",
+    lang: "ja",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",
     theme_color: "#ffffff",
     icons: [
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
       {
-        src: "/image/icon.png",
-        sizes: "192x192",
-        type: "image/png",
-      },
-      {
-        src: "/image/icon.png",
+        src: "/icons/icon-maskable-512.png",
         sizes: "512x512",
         type: "image/png",
+        purpose: "maskable",
       },
     ],
   };

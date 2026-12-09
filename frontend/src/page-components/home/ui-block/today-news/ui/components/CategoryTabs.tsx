@@ -3,65 +3,56 @@
 import { useEffect, useRef } from "react";
 
 import { newsCategoryTheme } from "@/entities/news/model/category-theme";
+import { NEWS_CATEGORIES } from "@/entities/news/model/types";
 import type { HomeCategory } from "@/page-components/home/model/types";
 import { cn } from "@/shared/ui/shadcn/lib/utils";
 
+const categories: HomeCategory[] = ["すべて", ...NEWS_CATEGORIES];
+
 interface CategoryTabsProps {
-  categories: HomeCategory[];
   selectedCategory: HomeCategory;
   onSelectCategory: (category: HomeCategory) => void;
 }
 
 export function CategoryTabs({
-  categories,
   selectedCategory,
   onSelectCategory,
 }: CategoryTabsProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (scrollRef.current && selectedRef.current) {
-      selectedRef.current.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "center",
-      });
-    }
+    selectedRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "center",
+    });
   }, [selectedCategory]);
-
-  const orderedCategories = [
-    ...categories.filter((category) => category === "すべて"),
-    ...categories.filter((category) => category === "保存済み"),
-    ...categories.filter(
-      (category) => category !== "すべて" && category !== "保存済み"
-    ),
-  ];
 
   return (
     <div
-      ref={scrollRef}
+      role="group"
+      aria-label="カテゴリで絞り込む"
       className="flex gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
-      {orderedCategories.map((category) => {
+      {categories.map((category) => {
         const isSelected = category === selectedCategory;
         const selectedClassName =
           category === "すべて"
             ? "border-foreground bg-foreground text-background"
-            : category === "保存済み"
-              ? "border-blue-300 bg-blue-100 text-blue-800"
-              : newsCategoryTheme[category].badgeClassName;
+            : newsCategoryTheme[category].badgeClassName;
 
         return (
           <button
             key={category}
+            type="button"
             ref={isSelected ? selectedRef : null}
+            aria-pressed={isSelected}
             onClick={() => onSelectCategory(category)}
             className={cn(
               "shrink-0 rounded-full border px-3 py-1.5 text-sm transition-colors",
               isSelected
-                ? selectedClassName
-                : "border-border bg-background text-muted-foreground hover:text-foreground"
+                ? cn(selectedClassName, "font-semibold")
+                : "border-border bg-background text-muted-foreground hover:text-foreground",
             )}
           >
             {category}

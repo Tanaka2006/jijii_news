@@ -1,36 +1,36 @@
-import { NextResponse } from "next/server";
-import webpush from "web-push";
+import { after, NextResponse } from "next/server";
 
-import { getWebPushConfig, validatePushSubscription } from "@/lib/push";
+import { findNewsById, newsData } from "@/entities/news/model/data";
+import {
+  buildArticlePayload,
+  getWebPushConfig,
+  sendPush,
+  validatePushSubscription,
+} from "@/lib/push";
 
 export const runtime = "nodejs";
+export const maxDuration = 30;
 
+const DEFAULT_DELAY_SECONDS = 10;
+
+/**
+ * テスト通知。すぐにレスポンスを返し、送信は after() で少し遅らせて行う
+ * （アプリを閉じてから通知が届く様子を試せるように）。
+ */
 export async function POST(request: Request) {
-  const config = getWebPushConfig();
-  if (!config) {
+  if (!getWebPushConfig()) {
     return NextResponse.json(
       { error: "Push env vars are not configured." },
       { status: 500 },
     );
   }
 
-  const body = (await request.json()) as {
+  const body = (await request.json().catch(() => ({}))) as {
     subscription?: unknown;
-    title?: unknown;
+    articleId?: unknown;
     delaySeconds?: unknown;
   };
   const subscription = validatePushSubscription(body.subscription);
-  const title =
-    typeof body.title === "string" && body.title.trim().length > 0
-      ? body.title.trim()
-      : "テスト通知";
-  const delaySeconds =
-    typeof body.delaySeconds === "number" &&
-    Number.isFinite(body.delaySeconds) &&
-    body.delaySeconds >= 0
-      ? Math.min(body.delaySeconds, 30)
-      : 0;
-
   if (!subscription) {
     return NextResponse.json(
       { error: "Invalid push subscription." },
@@ -38,25 +38,20 @@ export async function POST(request: Request) {
     );
   }
 
-  webpush.setVapidDetails(
-    config.subject,
-    config.publicKey,
-    config.privateKey,
-  );
+  const article =
+    (typeof body.articleId === "string" && findNewsById(body.articleId)) ||
+    newsData[Math.floor(Math.random() * newsData.length)];
+  const delaySeconds =
+    typeof body.delaySeconds === "number" && Number.isFinite(body.delaySeconds)
+      ? Math.min(Math.max(body.delaySeconds, 0), 20)
+      : DEFAULT_DELAY_SECONDS;
 
-  if (delaySeconds > 0) {
-    await new Promise((resolve) => {
-      setTimeout(resolve, delaySeconds * 1000);
-    });
-  }
+  after(async () => {
+    if (delaySeconds > 0) {
+      await new Promise((resolve) => setTimeout(resolve, delaySeconds * 1000));
+    }
+    await sendPush(subscription, buildArticlePayload(article));
+  });
 
-  await webpush.sendNotification(
-    subscription,
-    JSON.stringify({
-      title,
-      url: "/",
-    }),
-  );
-
-  return NextResponse.json({ ok: true, delaySeconds });
+  return NextResponse.json({ ok: true, delaySeconds, articleId: article.id });
 }

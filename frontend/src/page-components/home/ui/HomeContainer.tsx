@@ -1,157 +1,124 @@
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
-import { toast } from "sonner";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 
-import type { NewsCategory } from "@/entities/news/model/types";
-import type { HomeCategory, HomeTab } from "@/page-components/home/model/types";
+import { newsData } from "@/entities/news/model/data";
 import {
-  homeCategories,
-  homeDemoNewsItems,
-  setHomeNewsSaved,
-} from "@/page-components/home/dummy-data/news";
+  parseHomeTab,
+  type HomeCategory,
+  type HomeTab,
+} from "@/page-components/home/model/types";
+import { isNewsCategory } from "@/entities/news/model/types";
 import { HeroSection } from "@/page-components/home/ui-block/hero/ui/HeroSection";
+import { OnboardingSection } from "@/page-components/home/ui-block/onboarding/ui/OnboardingSection";
+import { SavedSection } from "@/page-components/home/ui-block/saved/ui/SavedSection";
 import { SearchSection } from "@/page-components/home/ui-block/search/ui/SearchSection";
 import { SettingsSection } from "@/page-components/home/ui-block/settings/ui/SettingsSection";
 import { TodayNewsSection } from "@/page-components/home/ui-block/today-news/ui/TodayNewsSection";
 import { BottomNavigation } from "@/widgets/bottom-navigation/ui/BottomNavigation";
 
-const defaultEnabledCategories: NewsCategory[] = [
-  "国際",
-  "政治",
-  "経済",
-  "テクノロジー",
-  "社会",
-];
+interface HomeContainerProps {
+  initialTab: HomeTab;
+  initialQuery: string;
+  initialCategory: HomeCategory;
+}
 
-const defaultNotificationCategories: NewsCategory[] = [
-  "国際",
-  "政治",
-  "経済",
-  "テクノロジー",
-  "社会",
-];
+function buildUrl(tab: HomeTab, query: string, category: HomeCategory) {
+  const params = new URLSearchParams();
+  if (tab !== "home") params.set("tab", tab);
+  if (tab === "search" && query) params.set("q", query);
+  if (tab === "home" && category !== "すべて") params.set("cat", category);
+  const qs = params.toString();
+  return qs ? `/?${qs}` : "/";
+}
 
-export function HomeContainer() {
-  const searchParams = useSearchParams();
-
-  // URLから初期状態を取得
-  const initialTab = (searchParams.get("tab") as HomeTab) || "home";
-  const initialQuery = searchParams.get("q") || "";
-
+export function HomeContainer({
+  initialTab,
+  initialQuery,
+  initialCategory,
+}: HomeContainerProps) {
   const [activeTab, setActiveTab] = useState<HomeTab>(initialTab);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
-
   const [selectedCategory, setSelectedCategory] =
-    useState<HomeCategory>("すべて");
-  const [articles, setArticles] = useState(homeDemoNewsItems);
-  const [enabledCategories] = useState<NewsCategory[]>(
-    defaultEnabledCategories,
-  );
-  const [notificationCategories, setNotificationCategories] = useState<
-    NewsCategory[]
-  >(defaultNotificationCategories);
+    useState<HomeCategory>(initialCategory);
 
-  // 初回読み込み時に記事をランダムに入れ替える
+  // URL → 画面の状態。ブラウザの「戻る」や、記事から戻ってきたときに使う
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setArticles((current) => [...current].sort(() => Math.random() - 0.5));
+    const syncFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      setActiveTab(parseHomeTab(params.get("tab")));
+      setSearchQuery(params.get("q") ?? "");
+      const cat = params.get("cat");
+      setSelectedCategory(isNewsCategory(cat) ? cat : "すべて");
+    };
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
   }, []);
 
-  // 状態が変化した時にURLパラメータを更新
+  // 検索ワードやカテゴリは「履歴を増やさず」URLに反映（戻ってきた時に同じ状態を復元するため）
   useEffect(() => {
-    const params = new URLSearchParams();
-    if (activeTab !== "home") params.set("tab", activeTab);
-    if (searchQuery) params.set("q", searchQuery);
-
-    const qs = params.toString();
-    const url = qs ? `/?${qs}` : "/";
-
-    // 履歴を残さずURLだけ更新（タブ切り替えや入力のたびに履歴が増えないように）
-    window.history.replaceState(null, "", url);
-  }, [activeTab, searchQuery]);
-
-  const visibleArticles = useMemo(() => {
-    const enabled = articles.filter((article) =>
-      enabledCategories.includes(article.category),
-    );
-
-    if (selectedCategory === "すべて") {
-      return enabled;
+    const url = buildUrl(activeTab, searchQuery, selectedCategory);
+    if (url !== `${window.location.pathname}${window.location.search}`) {
+      window.history.replaceState(null, "", url);
     }
+  }, [activeTab, searchQuery, selectedCategory]);
 
-    if (selectedCategory === "保存済み") {
-      return articles.filter((article) => article.isSaved);
+  const handleTabChange = (tab: HomeTab) => {
+    if (tab === activeTab) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
     }
-
-    return enabled.filter((article) => article.category === selectedCategory);
-  }, [articles, enabledCategories, selectedCategory]);
-
-  const handleToggleSaved = (newsId: string, saved: boolean) => {
-    setHomeNewsSaved(newsId, saved);
-    setArticles((current) =>
-      current.map((article) =>
-        article.id === newsId ? { ...article, isSaved: saved } : article
-      )
+    window.history.pushState(
+      null,
+      "",
+      buildUrl(tab, searchQuery, selectedCategory),
     );
+    setActiveTab(tab);
+    window.scrollTo({ top: 0 });
   };
 
-  const handleToggleNotificationCategory = (category: NewsCategory) => {
-    setNotificationCategories((current) => {
-      if (current.includes(category)) {
-        if (current.length === 1) {
-          toast.warning("通知カテゴリは最低1つ必要です", {
-            description: "少なくとも1カテゴリは通知対象に残してください。",
-          });
-          return current;
-        }
-
-        toast.info(`${category} の通知をオフにしました`, {
-          description: "設定はこの端末上で反映されています。",
-        });
-        return current.filter((item) => item !== category);
-      }
-
-      toast.success(`${category} の通知をオンにしました`, {
-        description: "このカテゴリのポップアップ通知を受け取れます。",
-      });
-      return [...current, category];
-    });
-  };
+  const visibleArticles = useMemo(
+    () =>
+      selectedCategory === "すべて"
+        ? newsData
+        : newsData.filter((article) => article.category === selectedCategory),
+    [selectedCategory],
+  );
 
   return (
     <div className="min-h-screen bg-muted/30">
       <div className="mx-auto flex min-h-screen max-w-md flex-col bg-background shadow-sm">
         <HeroSection />
-        {activeTab === "home" && (
-          <TodayNewsSection
-            categories={homeCategories}
-            selectedCategory={selectedCategory}
-            articles={visibleArticles}
-            onSelectCategory={setSelectedCategory}
-            onToggleSaved={handleToggleSaved}
-          />
-        )}
-        {activeTab === "search" && (
-          <SearchSection
-            articles={articles}
-            query={searchQuery}
-            onQueryChange={setSearchQuery}
-          />
-        )}
-        {activeTab === "settings" && (
-          <SettingsSection
-            notificationCategories={notificationCategories}
-            selectableCategories={homeCategories.filter(
-              (category): category is NewsCategory =>
-                category !== "すべて" && category !== "保存済み"
-            )}
-            onToggleNotificationCategory={handleToggleNotificationCategory}
-            sampleNotificationTitle={articles[0]?.headline ?? "テスト通知"}
-          />
-        )}
-        <BottomNavigation activeTab={activeTab} onTabChange={setActiveTab} />
+        <main className="flex flex-1 flex-col">
+          {activeTab === "home" && (
+            <>
+              <OnboardingSection
+                onOpenSettings={() => handleTabChange("settings")}
+              />
+              <TodayNewsSection
+                selectedCategory={selectedCategory}
+                articles={visibleArticles}
+                onSelectCategory={setSelectedCategory}
+              />
+            </>
+          )}
+          {activeTab === "search" && (
+            <SearchSection
+              articles={newsData}
+              query={searchQuery}
+              onQueryChange={setSearchQuery}
+            />
+          )}
+          {activeTab === "saved" && (
+            <SavedSection
+              articles={newsData}
+              onGoHome={() => handleTabChange("home")}
+            />
+          )}
+          {activeTab === "settings" && <SettingsSection articles={newsData} />}
+        </main>
+        <BottomNavigation activeTab={activeTab} onTabChange={handleTabChange} />
       </div>
     </div>
   );

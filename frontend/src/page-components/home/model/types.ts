@@ -1,7 +1,13 @@
-import type { NewsCategory, NewsEntity } from "@/entities/news/model/types";
+import type { NewsCategory } from "@/entities/news/model/types";
 
-export type HomeTab = "home" | "search" | "settings";
+export const HOME_TABS = ["home", "search", "saved", "settings"] as const;
+export type HomeTab = (typeof HOME_TABS)[number];
 
-export type HomeCategory = "すべて" | "保存済み" | NewsCategory;
+export type HomeCategory = "すべて" | NewsCategory;
 
-export type HomeNewsSummary = NewsEntity;
+export function parseHomeTab(value: unknown): HomeTab {
+  return typeof value === "string" &&
+    (HOME_TABS as readonly string[]).includes(value)
+    ? (value as HomeTab)
+    : "home";
+}
