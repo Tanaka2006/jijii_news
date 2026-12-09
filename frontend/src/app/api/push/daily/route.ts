@@ -4,10 +4,10 @@ import {
   buildArticlePayload,
   getSubscribers,
   getWebPushConfig,
-  isAuthorizedAdminRequest,
   pickArticleOfTheDay,
   sendPush,
 } from "@/lib/push";
+import { isAuthorizedAdminRequest } from "@/lib/admin";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

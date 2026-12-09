@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Bookmark, ExternalLink } from "lucide-react";
 
 import type { GlossaryTermEntity } from "@/entities/glossary-term/model/types";
+import type { MetricVia } from "@/entities/metrics/model/types";
 import { formatSourceLabel, getSources } from "@/entities/news/lib/source";
 import type { NewsEntity } from "@/entities/news/model/types";
 import { AiChatFab } from "@/features/ai-chat/ui/AiChatFab";
@@ -16,6 +17,7 @@ import { CompletionSection } from "@/page-components/news-detail/ui-block/comple
 import { GlossaryPopoverSection } from "@/page-components/news-detail/ui-block/glossary-popover/ui/GlossaryPopoverSection";
 import { RecommendationSection } from "@/page-components/news-detail/ui-block/recommendation/ui/RecommendationSection";
 import { StoryCardsSection } from "@/page-components/news-detail/ui-block/story-cards/ui/StoryCardsSection";
+import { readViaParam, trackMetric } from "@/shared/lib/metrics";
 import { hasInAppHistory } from "@/shared/lib/navigation-history";
 import { recordRead } from "@/shared/lib/reading-log";
 import { toggleSavedNews, useSavedNewsIds } from "@/shared/lib/saved-news";
@@ -44,15 +46,42 @@ export function NewsDetailContainer({
   const sourceLabel = formatSourceLabel(article);
   const mainSource = getSources(article)[0];
 
-  // ?completed=true で開かれたら読了画面から表示（共有リンクや再読み込み用）
+  // どこから来たか（通知・X・アプリ内…）。読了や元記事クリックも同じ流入元で数える
+  const viaRef = useRef<MetricVia>("direct");
+  const trackedArticleRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (
-      new URLSearchParams(window.location.search).get("completed") === "true"
-    ) {
+    const params = new URLSearchParams(window.location.search);
+
+    // ?completed=true で開かれたら読了画面から表示（共有リンクや再読み込み用）
+    if (params.get("completed") === "true") {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- URL はブラウザでしか読めないため
       setIsReadingComplete(true);
     }
-  }, []);
+
+    if (trackedArticleRef.current !== article.id) {
+      trackedArticleRef.current = article.id;
+      viaRef.current =
+        readViaParam(window.location.search) ??
+        (hasInAppHistory() ? "app" : "direct");
+      trackMetric("article_view", article.id, viaRef.current);
+    }
+
+    // 計測用の ?via= は URL から消しておく（共有されたときに二重に数えないため）
+    if (params.has("via")) {
+      params.delete("via");
+      const qs = params.toString();
+      window.history.replaceState(
+        null,
+        "",
+        `/news/${article.id}${qs ? `?${qs}` : ""}`,
+      );
+    }
+  }, [article.id]);
+
+  const handleSourceClick = useCallback(() => {
+    trackMetric("source_click", article.id, viaRef.current);
+  }, [article.id]);
 
   const handleBack = () => {
     // 通知や直リンクから来た場合は、アプリの外へ戻らずホームへ
@@ -65,6 +94,7 @@ export function NewsDetailContainer({
 
   const handleComplete = useCallback(() => {
     recordRead(article.id);
+    trackMetric("story_complete", article.id, viaRef.current);
     setIsReadingComplete(true);
     window.history.replaceState(null, "", `/news/${article.id}?completed=true`);
     window.scrollTo({ top: 0 });
@@ -132,6 +162,7 @@ export function NewsDetailContainer({
                 href={mainSource.url}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={handleSourceClick}
                 className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground underline-offset-4 hover:underline"
               >
                 出典：{sourceLabel}
@@ -147,7 +178,10 @@ export function NewsDetailContainer({
               onReadAgain={handleReadAgain}
               onAskJijii={() => setIsChatOpen(true)}
             />
-            <NewsSourceSection article={article} />
+            <NewsSourceSection
+              article={article}
+              onSourceClick={handleSourceClick}
+            />
             <RecommendationSection articles={relatedArticles} />
           </div>
         ) : (

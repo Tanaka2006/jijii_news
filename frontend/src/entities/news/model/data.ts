@@ -2,6 +2,11 @@ import type { NewsEntity } from "./types";
 
 type RawNewsEntity = Omit<NewsEntity, "thumbnail"> & {
   thumbnail?: NewsEntity["thumbnail"];
+  /**
+   * "draft" の記事はアプリに表示しない（一覧・検索・通知・記事ページのすべて）。
+   * 出典が確認できない記事や、書きかけの記事に使う。
+   */
+  status?: "published" | "draft";
 };
 
 const rawNewsData: RawNewsEntity[] = [
@@ -320,6 +325,9 @@ const rawNewsData: RawNewsEntity[] = [
     headline: "ｲﾗﾝ🇮🇷海🌊暴走⁉️😱激怒ﾀﾞﾖ❗💢 ",
     timestamp: "2026/03/25",
     notificationHook: "イランが海で大暴れ⁉️😱 国際社会もカンカンだヨ❗💢 石油が心配だナァ〜🥺💦",
+    sources: [
+      { name: "外務省", url: "https://www.mofa.go.jp/mofaj/me_a/me2/pageit_000001_02807.html", kind: "official" },
+    ],
     thumbnail: {
       imageUrl: "/image/article_8.webp",
       alt: "イラン情勢と海上輸送の緊張を示すイメージ",
@@ -505,6 +513,8 @@ const rawNewsData: RawNewsEntity[] = [
   },
   {
     id: "2",
+    // 出典が見つからないため非公開（docs/news-sources.md 参照）
+    status: "draft",
     category: "国際",
     headline:
       "🌍 ｱﾒﾘｶと中国がまた関税でﾓﾒてるみたいだヨ〜💦😥",
@@ -537,6 +547,8 @@ const rawNewsData: RawNewsEntity[] = [
   },
   {
     id: "3",
+    // 出典が見つからないため非公開（docs/news-sources.md 参照）
+    status: "draft",
     category: "テクノロジー",
     headline:
       "🤖 AIがついに人間の仕事を奪い始めた❗😲💦 ",
@@ -569,6 +581,8 @@ const rawNewsData: RawNewsEntity[] = [
   },
   {
     id: "4",
+    // 出典が見つからないため非公開（docs/news-sources.md 参照）
+    status: "draft",
     category: "政治",
     headline:
       "来月の選挙、若者の投票率が心配ﾀﾞﾖ💭😢",
@@ -599,6 +613,8 @@ const rawNewsData: RawNewsEntity[] = [
   },
   {
     id: "5",
+    // 出典が見つからないため非公開（docs/news-sources.md 参照）
+    status: "draft",
     category: "社会",
     headline: "一人暮らしの家賃が上がってるってヨ😭💦",
     timestamp: "2026/03/23",
@@ -633,7 +649,10 @@ const rawNewsData: RawNewsEntity[] = [
 
 /** 新しい順（日付 → id の降順）に並べた記事一覧。表示順が毎回変わらないように固定する。 */
 export const newsData: NewsEntity[] = rawNewsData
-  .map((article) => ({
+  .filter((article) => article.status !== "draft")
+  // status は公開判定にだけ使い、画面には渡さない
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  .map(({ status, ...article }) => ({
     ...article,
     thumbnail: article.thumbnail ?? {
       alt: `${article.category}ニュースのサムネイル`,

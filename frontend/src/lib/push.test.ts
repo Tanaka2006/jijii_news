@@ -13,7 +13,7 @@ describe("push helpers", () => {
     const article = newsData[0];
     const payload = buildArticlePayload(article);
     expect(payload.body).toBe(article.notificationHook);
-    expect(payload.url).toBe(`/news/${article.id}`);
+    expect(payload.url).toBe(`/news/${article.id}?via=push`);
   });
 
   it("カテゴリに合う記事を日替わりで選ぶ", () => {

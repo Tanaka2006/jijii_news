@@ -145,3 +145,38 @@ describe("sources", async () => {
     }
   });
 });
+
+describe("今日の3本と公開ルール", async () => {
+  const { getLatestEdition, toNewsDate } = await import("./edition");
+
+  it("いちばん新しい日付から3本を選ぶ", () => {
+    const edition = getLatestEdition(
+      newsData,
+      new Date("2026-12-10T00:00:00Z"),
+    )!;
+    expect(edition.articles).toHaveLength(3);
+    expect(new Set(edition.articles.map((a) => a.timestamp)).size).toBe(1);
+    expect(edition.date).toBe(newsData[0].timestamp);
+    expect(edition.isToday).toBe(false);
+  });
+
+  it("その日の号なら isToday になる（日本時間）", () => {
+    const now = new Date("2026-03-25T16:00:00Z"); // 日本時間 3/26 1:00
+    expect(toNewsDate(now)).toBe("2026/03/26");
+    expect(getLatestEdition(newsData, now)!.isToday).toBe(true);
+  });
+
+  it("公開中の記事にはすべて出典がある", () => {
+    for (const article of newsData) {
+      expect(article.sources?.length ?? 0, `id ${article.id}`).toBeGreaterThan(
+        0,
+      );
+    }
+  });
+
+  it("下書きの記事は公開データに含まれない", () => {
+    for (const id of ["2", "3", "4", "5"]) {
+      expect(findNewsById(id)).toBeNull();
+    }
+  });
+});

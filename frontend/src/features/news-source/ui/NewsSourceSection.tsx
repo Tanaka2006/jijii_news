@@ -10,6 +10,8 @@ import { XPostEmbed } from "./XPostEmbed";
 
 interface NewsSourceSectionProps {
   article: NewsEntity;
+  /** 元記事・元の投稿へのリンクが押されたとき（計測用） */
+  onSourceClick?: () => void;
 }
 
 /**
@@ -17,7 +19,10 @@ interface NewsSourceSectionProps {
  * じじいにゅーすのカードは独自にまとめた解説なので、
  * 正確な内容は元記事で確認できるように、出典と元の投稿をはっきり見せる。
  */
-export function NewsSourceSection({ article }: NewsSourceSectionProps) {
+export function NewsSourceSection({
+  article,
+  onSourceClick,
+}: NewsSourceSectionProps) {
   const sources = getSources(article);
   const postId = parseXPostId(article.xPostUrl);
 
@@ -35,7 +40,11 @@ export function NewsSourceSection({ article }: NewsSourceSectionProps) {
       </div>
 
       {postId && article.xPostUrl ? (
-        <XPostEmbed postId={postId} postUrl={article.xPostUrl} />
+        <XPostEmbed
+          postId={postId}
+          postUrl={article.xPostUrl}
+          onLinkClick={onSourceClick}
+        />
       ) : null}
 
       {sources.length > 0 ? (
@@ -46,6 +55,7 @@ export function NewsSourceSection({ article }: NewsSourceSectionProps) {
                 href={source.url}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={onSourceClick}
                 className="flex items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 transition-colors hover:bg-muted"
               >
                 <span className="min-w-0">
