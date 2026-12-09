@@ -1,0 +1,26 @@
+name: 毎朝のおじさん構文通知
+
+# 毎朝 8:00（日本時間）に、通知を許可した人へ「今日の1本」を届ける。
+# 使うには GitHub の Settings → Secrets and variables → Actions に次の2つを登録する:
+#   APP_URL           例: https://ai-hackathon-lemon.vercel.app
+#   PUSH_ADMIN_SECRET Vercel の環境変数 PUSH_ADMIN_SECRET と同じ値
+on:
+  schedule:
+    - cron: "0 23 * * *" # UTC 23:00 = JST 8:00
+  workflow_dispatch:
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 通知を送る
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          PUSH_ADMIN_SECRET: ${{ secrets.PUSH_ADMIN_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$PUSH_ADMIN_SECRET" ]; then
+            echo "APP_URL / PUSH_ADMIN_SECRET が未設定なのでスキップします"
+            exit 0
+          fi
+          curl --fail-with-body -sS -X POST "$APP_URL/api/push/daily" \
+            -H "Authorization: Bearer $PUSH_ADMIN_SECRET"
