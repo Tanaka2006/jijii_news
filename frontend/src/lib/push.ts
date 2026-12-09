@@ -1,5 +1,7 @@
 import webpush from "web-push";
 
+import { getKvConfig, runKvCommand } from "@/lib/kv";
+
 import { newsData } from "@/entities/news/model/data";
 import {
   NEWS_CATEGORIES,
@@ -40,34 +42,6 @@ const LEGACY_SUBSCRIPTIONS_KEY = "push:subscriptions";
 
 /** KV が未設定のときだけ使う（開発用。サーバーレスでは再起動で消える） */
 const inMemorySubscribers = new Map<string, StoredSubscriber>();
-
-function getKvConfig() {
-  const url = process.env.KV_REST_API_URL;
-  const token = process.env.KV_REST_API_TOKEN;
-  return url && token ? { url, token } : null;
-}
-
-async function runKvCommand(command: string[]): Promise<unknown> {
-  const kv = getKvConfig();
-  if (!kv) return null;
-
-  const response = await fetch(kv.url, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${kv.token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(command),
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    throw new Error(`KV request failed: ${response.status}`);
-  }
-
-  const data = (await response.json()) as { result?: unknown };
-  return data.result ?? null;
-}
 
 export function validatePushSubscription(
   value: unknown,
@@ -178,22 +152,13 @@ export function getWebPushConfig() {
   return { publicKey, privateKey, subject };
 }
 
-/** 管理用 API（/api/push/send, /api/push/daily）の認証 */
-export function isAuthorizedAdminRequest(request: Request) {
-  const header = request.headers.get("authorization");
-  const secrets = [
-    process.env.PUSH_ADMIN_SECRET,
-    process.env.CRON_SECRET,
-  ].filter((secret): secret is string => Boolean(secret));
-  return secrets.some((secret) => header === `Bearer ${secret}`);
-}
-
 /** 記事から通知の中身をつくる。本文はおじさん構文、タップで記事へ直行。 */
 export function buildArticlePayload(article: NewsEntity): PushPayload {
   return {
     title: "じじいにゅーす",
     body: article.notificationHook,
-    url: `/news/${article.id}`,
+    // via=push で「通知から開いた」ことを計測する
+    url: `/news/${article.id}?via=push`,
     tag: `jijii-news-${article.id}`,
   };
 }

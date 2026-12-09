@@ -51,6 +51,8 @@ type Status = "idle" | "loading" | "ready" | "failed";
 interface XPostEmbedProps {
   postId: string;
   postUrl: string;
+  /** 埋め込みが読めずリンク表示になったとき、そのリンクが押されたら呼ぶ */
+  onLinkClick?: () => void;
 }
 
 /**
@@ -59,7 +61,7 @@ interface XPostEmbedProps {
  * - dnt（トラッキングしない）を指定
  * - 読み込めないとき（広告ブロッカー、投稿削除など）は X へのリンクを出す
  */
-export function XPostEmbed({ postId, postUrl }: XPostEmbedProps) {
+export function XPostEmbed({ postId, postUrl, onLinkClick }: XPostEmbedProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>("idle");
@@ -122,6 +124,7 @@ export function XPostEmbed({ postId, postUrl }: XPostEmbedProps) {
           href={postUrl}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={onLinkClick}
           className="flex items-center justify-between gap-2 rounded-xl border px-4 py-3 text-sm hover:bg-muted"
         >
           X で元の投稿を見る

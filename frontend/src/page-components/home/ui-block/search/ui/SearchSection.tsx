@@ -7,7 +7,7 @@ import { searchArticles } from "@/entities/news/lib/search";
 import type { NewsEntity } from "@/entities/news/model/types";
 import { NewsCardPanel } from "@/page-components/home/ui-block/today-news/ui/components/NewsCardPanel";
 
-const SUGGESTIONS = ["イラン", "予算", "AI", "株価", "選挙"];
+const SUGGESTIONS = ["イラン", "予算", "AI", "株価", "ディズニー"];
 
 interface SearchSectionProps {
   articles: NewsEntity[];

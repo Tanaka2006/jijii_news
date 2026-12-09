@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { getLatestEdition } from "@/entities/news/lib/edition";
 import { newsData } from "@/entities/news/model/data";
 import {
   parseHomeTab,
@@ -78,13 +79,16 @@ export function HomeContainer({
     window.scrollTo({ top: 0 });
   };
 
-  const visibleArticles = useMemo(
-    () =>
-      selectedCategory === "すべて"
-        ? newsData
-        : newsData.filter((article) => article.category === selectedCategory),
-    [selectedCategory],
-  );
+  const edition = useMemo(() => getLatestEdition(newsData), []);
+  const backNumbers = useMemo(() => {
+    const editionIds = new Set(edition?.articles.map((a) => a.id));
+    return newsData.filter(
+      (article) =>
+        !editionIds.has(article.id) &&
+        (selectedCategory === "すべて" ||
+          article.category === selectedCategory),
+    );
+  }, [edition, selectedCategory]);
 
   return (
     <div className="min-h-screen bg-muted/30">
@@ -97,8 +101,9 @@ export function HomeContainer({
                 onOpenSettings={() => handleTabChange("settings")}
               />
               <TodayNewsSection
+                edition={edition}
                 selectedCategory={selectedCategory}
-                articles={visibleArticles}
+                backNumbers={backNumbers}
                 onSelectCategory={setSelectedCategory}
               />
             </>
