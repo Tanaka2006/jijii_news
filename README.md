@@ -92,6 +92,15 @@ npm run dev                   # http://localhost:3000
 | `KV_REST_API_URL` / `KV_REST_API_TOKEN` | 本番で通知を使うなら | 購読情報の保存先（未設定だとメモリ保存で消える） |
 | `PUSH_ADMIN_SECRET` | 配信するなら | `/api/push/send`・`/api/push/daily` の認証用 |
 
+## Vercel にデプロイする
+
+1. Vercel で **Add New → Project** からこのリポジトリを選ぶ
+2. **Root Directory** を `frontend` にする（Framework は `frontend/vercel.json` で Next.js に固定済み）
+3. 上の環境変数を入れて Deploy
+4. **Storage**（Marketplace）から Upstash Redis を作ってプロジェクトに接続すると、`KV_REST_API_URL` / `KV_REST_API_TOKEN` が自動で入る
+
+> リポジトリ直下の `vercel.json` は、Root Directory をリポジトリ直下のままにしている既存プロジェクト用の設定です。Root Directory を `frontend` にしたプロジェクトでは使われません。
+
 ## Push通知
 
 ### 動作確認
