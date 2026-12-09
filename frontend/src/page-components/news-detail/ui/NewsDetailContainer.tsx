@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Bookmark } from "lucide-react";
+import { ArrowLeft, Bookmark, ExternalLink } from "lucide-react";
 
 import type { GlossaryTermEntity } from "@/entities/glossary-term/model/types";
+import { formatSourceLabel, getSources } from "@/entities/news/lib/source";
 import type { NewsEntity } from "@/entities/news/model/types";
 import { AiChatFab } from "@/features/ai-chat/ui/AiChatFab";
+import { NewsSourceSection } from "@/features/news-source/ui/NewsSourceSection";
 import { AiChatModal } from "@/features/ai-chat/ui/AiChatModal";
 import { useChat } from "@/features/ai-chat/hooks/useChat";
 import { CompletionSection } from "@/page-components/news-detail/ui-block/completion/ui/CompletionSection";
@@ -39,6 +41,8 @@ export function NewsDetailContainer({
   const [storyKey, setStoryKey] = useState(0);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const chat = useChat(article.id);
+  const sourceLabel = formatSourceLabel(article);
+  const mainSource = getSources(article)[0];
 
   // ?completed=true で開かれたら読了画面から表示（共有リンクや再読み込み用）
   useEffect(() => {
@@ -119,18 +123,31 @@ export function NewsDetailContainer({
               className="size-14 shrink-0 rounded-xl object-cover"
             />
           ) : null}
-          <h1 className="line-clamp-2 text-sm leading-snug font-semibold">
-            {article.headline}
-          </h1>
+          <div className="min-w-0">
+            <h1 className="line-clamp-2 text-sm leading-snug font-semibold">
+              {article.headline}
+            </h1>
+            {mainSource && sourceLabel ? (
+              <a
+                href={mainSource.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground underline-offset-4 hover:underline"
+              >
+                出典：{sourceLabel}
+                <ExternalLink className="size-3" aria-hidden="true" />
+              </a>
+            ) : null}
+          </div>
         </div>
 
         {isReadingComplete ? (
           <div className="mt-6 flex flex-col gap-8">
             <CompletionSection
-              article={article}
               onReadAgain={handleReadAgain}
               onAskJijii={() => setIsChatOpen(true)}
             />
+            <NewsSourceSection article={article} />
             <RecommendationSection articles={relatedArticles} />
           </div>
         ) : (

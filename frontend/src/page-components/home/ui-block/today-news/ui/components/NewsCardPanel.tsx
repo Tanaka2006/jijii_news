@@ -6,6 +6,7 @@ import { Bookmark, Check } from "lucide-react";
 
 import { newsCategoryTheme } from "@/entities/news/model/category-theme";
 import { formatNewsDate } from "@/entities/news/lib/format";
+import { formatSourceLabel } from "@/entities/news/lib/source";
 import type { NewsEntity } from "@/entities/news/model/types";
 import { useReadingStats } from "@/shared/lib/reading-log";
 import { toggleSavedNews, useSavedNewsIds } from "@/shared/lib/saved-news";
@@ -30,6 +31,7 @@ export function NewsCardPanel({
   const isRead = readIds.has(article.id);
   const theme = newsCategoryTheme[article.category];
   const thumbnailImageUrl = article.thumbnail?.imageUrl;
+  const sourceLabel = formatSourceLabel(article);
 
   return (
     <article className="relative overflow-hidden rounded-2xl border bg-card shadow-xs transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
@@ -59,6 +61,7 @@ export function NewsCardPanel({
           </Badge>
           <span className="text-xs text-muted-foreground">
             {formatNewsDate(article.timestamp)}
+            {sourceLabel ? ` ・ ${sourceLabel}` : ""}
           </span>
           {isRead ? (
             <span className="flex items-center gap-0.5 text-xs text-emerald-700">

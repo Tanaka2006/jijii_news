@@ -2,25 +2,17 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ExternalLink,
-  Flame,
-  MessageCircleQuestion,
-  RotateCcw,
-} from "lucide-react";
+import { Flame, MessageCircleQuestion, RotateCcw } from "lucide-react";
 
-import type { NewsEntity } from "@/entities/news/model/types";
 import { useReadingStats } from "@/shared/lib/reading-log";
 import { Button } from "@/shared/ui/shadcn/ui/button";
 
 interface CompletionSectionProps {
-  article: NewsEntity;
   onReadAgain: () => void;
   onAskJijii: () => void;
 }
 
 export function CompletionSection({
-  article,
   onReadAgain,
   onAskJijii,
 }: CompletionSectionProps) {
@@ -78,18 +70,6 @@ export function CompletionSection({
           <Link href="/">ホームへ戻る</Link>
         </Button>
       </div>
-
-      {article.source ? (
-        <a
-          href={article.source.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 flex items-center gap-1 text-xs text-muted-foreground underline underline-offset-4"
-        >
-          出典：{article.source.name}
-          <ExternalLink className="size-3" aria-hidden="true" />
-        </a>
-      ) : null}
     </section>
   );
 }

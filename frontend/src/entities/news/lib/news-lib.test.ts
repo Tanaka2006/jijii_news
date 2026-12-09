@@ -89,3 +89,59 @@ describe("newsData", () => {
     expect(new Set(newsData.map((a) => a.id)).size).toBe(newsData.length);
   });
 });
+
+describe("sources", async () => {
+  const { parseXPostId, formatSourceLabel, getSources } =
+    await import("./source");
+
+  it("x.com / twitter.com の投稿URLからIDを取り出す", () => {
+    expect(
+      parseXPostId("https://x.com/nhk_news/status/1904567890123456789"),
+    ).toBe("1904567890123456789");
+    expect(
+      parseXPostId("https://twitter.com/nhk_news/status/123456789?s=20"),
+    ).toBe("123456789");
+    expect(parseXPostId("https://mobile.twitter.com/a/status/123456789/")).toBe(
+      "123456789",
+    );
+  });
+
+  it("投稿以外のURLや危ないURLは受け付けない", () => {
+    expect(parseXPostId("https://x.com/nhk_news")).toBeNull();
+    expect(parseXPostId("http://x.com/a/status/123456789")).toBeNull();
+    expect(parseXPostId("https://evil.example/a/status/123456789")).toBeNull();
+    expect(parseXPostId("javascript:alert(1)")).toBeNull();
+  });
+
+  it("出典は https のみ表示し、複数あれば「ほか」をつける", () => {
+    const base = newsData[0];
+    const article = {
+      ...base,
+      sources: [
+        { name: "NHK", url: "https://www3.nhk.or.jp/news/" },
+        { name: "あやしい", url: "javascript:alert(1)" },
+        { name: "日経", url: "https://www.nikkei.com/" },
+      ],
+    };
+    expect(getSources(article).map((s) => s.name)).toEqual(["NHK", "日経"]);
+    expect(formatSourceLabel(article)).toBe("NHK ほか");
+    expect(formatSourceLabel({ ...base, sources: [] })).toBeNull();
+  });
+
+  it("データに入っている出典とX投稿URLはすべて正しい形式", () => {
+    for (const article of newsData) {
+      for (const source of article.sources ?? []) {
+        expect(
+          source.url.startsWith("https://"),
+          `${article.id}: ${source.url}`,
+        ).toBe(true);
+      }
+      if (article.xPostUrl) {
+        expect(
+          parseXPostId(article.xPostUrl),
+          `${article.id}: ${article.xPostUrl}`,
+        ).not.toBeNull();
+      }
+    }
+  });
+});
